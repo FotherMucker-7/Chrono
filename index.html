@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a1a1a">
+    <meta name="description" content="Cronómetro PWA para entrenamientos de intervalos">
+    <title>Chrono PWA</title>
+
+    <link rel="icon" type="image/png" href="assets/icon-192.png">
+    <link rel="shortcut icon" href="assets/icon-192.png" type="image/x-icon">
+
+    <!-- iOS Support (Safari no lee todo del manifest) -->
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Chrono">
+    <meta name="msapplication-TileColor" content="#1a1a1a">
+    <meta name="msapplication-TileImage" content="assets/icon-192.png">
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Iconos de Google Fonts (Material Symbols) para no cargar imágenes pesadas -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@48,400,0,0" />
+</head>
+
+<body>
+
+    <main class="app-container">
+        <!-- HEADER: Título y Configuración -->
+        <header class="top-bar">
+            <h1>Interval Timer</h1>
+            <div class="header-actions">
+                <!-- Nuevo botón de Presets -->
+                <button id="btn-presets" class="icon-btn" aria-label="Mis Rutinas">
+                    <span class="material-symbols-rounded">list</span>
+                </button>
+                <!-- El botón de settings existente -->
+                <button id="btn-settings" class="icon-btn" aria-label="Configuración">
+                    <span class="material-symbols-rounded">settings</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- DISPLAY PRINCIPAL: El Círculo Mágico -->
+        <section class="timer-display">
+            <div class="circular-progress">
+                <svg viewBox="0 0 100 100">
+                    <!-- Círculo de fondo (gris) -->
+                    <circle class="progress-ring__track" cx="50" cy="50" r="45"></circle>
+                    <!-- Círculo de progreso (color) -->
+                    <!-- r=45 significa circunferencia ≈ 283 (2 * pi * 45) -->
+                    <circle class="progress-ring__indicator" cx="50" cy="50" r="45"></circle>
+                </svg>
+
+                <!-- El texto va flotando en el centro -->
+                <div class="time-text">
+                    <span id="label-current-step">READY</span>
+                    <time id="time-display">00:00</time>
+                    <span id="label-next-step">Next: Warmup</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTROLES -->
+        <section class="controls">
+            <button id="btn-reset" class="control-btn secondary" aria-label="Reiniciar">
+                <span class="material-symbols-rounded">restart_alt</span>
+            </button>
+
+            <button id="btn-toggle" class="control-btn primary" aria-label="Iniciar/Pausar">
+                <span class="material-symbols-rounded" id="icon-toggle">play_arrow</span>
+            </button>
+        </section>
+
+        <!-- INFO DEL WORKOUT (Pequeño resumen abajo) -->
+        <section class="workout-info">
+            <div class="info-item">
+                <span class="label">Fase</span>
+                <span class="value" id="cycle-display">1 / 8</span>
+            </div>
+            <div class="info-item">
+                <span class="label">Total</span>
+                <span class="value" id="total-time">14:30</span>
+            </div>
+        </section>
+
+        <!-- ... contenido anterior ... -->
+
+        <!-- MODAL DE CONFIGURACIÓN -->
+        <dialog id="settings-modal">
+            <form id="settings-form" method="dialog">
+                <h2>Configuración</h2>
+
+                <!-- Selector de Modo -->
+                <div class="form-group">
+                    <label for="mode-select">Modo</label>
+                    <select id="mode-select" name="mode">
+                        <option value="interval">Intervalos</option>
+                        <option value="stopwatch">Cronómetro Libre</option>
+                    </select>
+                </div>
+
+                <!-- Campos para Intervalos (se ocultan si es Cronómetro) -->
+                <div id="interval-settings">
+                    <div class="form-row">
+                        <label>Calentamiento (seg)</label>
+                        <input type="number" name="warmup" min="0" max="3600" value="10">
+                    </div>
+
+                    <div class="form-row">
+                        <label>Trabajo (seg)</label>
+                        <input type="number" name="work" min="1" max="3600" value="30">
+                    </div>
+
+                    <div class="form-row">
+                        <label>Descanso (seg)</label>
+                        <input type="number" name="rest" min="0" max="3600" value="10">
+                    </div>
+
+                    <div class="form-row">
+                        <label>Ciclos / Rondas</label>
+                        <input type="number" name="cycles" min="1" max="100" value="8">
+                    </div>
+
+                    <div class="form-row">
+                        <label>Enfriamiento (seg)</label>
+                        <input type="number" name="cooldown" min="0" max="3600" value="0">
+                    </div>
+                </div>
+
+                <!-- Nueva opción: Toggle de sonidos -->
+                <div class="form-row">
+                    <label>Sonidos</label>
+                    <input type="checkbox" name="soundEnabled" checked>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="btn-cancel" class="btn-text">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar</button>
+                </div>
+            </form>
+        </dialog>
+
+        <dialog id="presets-modal">
+            <h2>Mis Rutinas</h2>
+
+            <!-- Formulario para guardar la configuración ACTUAL como preset -->
+            <form id="save-preset-form" class="preset-saver">
+                <input type="text" name="presetName" placeholder="Nombre (ej: Tabata)" required>
+                <button type="submit" class="icon-btn-small" aria-label="Guardar Nuevo">
+                    <span class="material-symbols-rounded">add_circle</span>
+                </button>
+            </form>
+
+            <!-- Lista donde se pintarán los presets guardados -->
+            <ul id="presets-list" class="presets-list">
+                <!-- Aquí inyectaremos HTML con JS -->
+            </ul>
+
+            <div class="modal-actions">
+                <button type="button" id="btn-close-presets" class="btn-text">Cerrar</button>
+            </div>
+        </dialog>
+
+    </main>
+
+    <script type="module" src="js/app.js"></script>
+    <script>
+        // --- SERVICE WORKER CON ACTUALIZACIÓN ---
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js')
+                .then((registration) => {
+                    console.log('Service Worker registrado con éxito');
+
+                    // Escuchar actualizaciones del SW
+                    registration.addEventListener('updatefound', () => {
+                        const newWorker = registration.installing;
+
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                // Hay una nueva versión disponible
+                                if (confirm('¡Hay una actualización disponible! ¿Recargar para actualizar?')) {
+                                    newWorker.postMessage({ type: 'SKIP_WAITING' });
+                                    window.location.reload();
+                                }
+                            }
+                        });
+                    });
+                })
+                .catch(err => console.error('Error al registrar SW:', err));
+
+            // Recargar cuando el nuevo SW toma control
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                window.location.reload();
+            });
+        }
+
+        // --- PWA INSTALACIÓN ---
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+
+            // Mostrar un pequeño indicador visual (opcional)
+            console.log('💡 PWA instalable detectada');
+            // Podrías mostrar un banner aquí si quisieras
+        });
+    </script>
+
+</body>
+
+</html>

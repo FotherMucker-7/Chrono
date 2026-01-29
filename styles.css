@@ -1,0 +1,388 @@
+:root {
+    /* Paleta de colores Dark Mode (Ahorro batería OLED) */
+    --bg-color: #121212;
+    --surface-color: #1e1e1e;
+    --primary-color: #00e676;
+    /* Verde Android */
+    --secondary-color: #2979ff;
+    --danger-color: #ff1744;
+    --text-primary: #ffffff;
+    --text-secondary: #b0b0b0;
+
+    /* Dimensiones */
+    --circle-size: 80vw;
+    --max-circle-size: 350px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    /* Evita el highlight azul al tocar botones en móvil */
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    height: 100vh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    /* Evita scroll si no es necesario */
+}
+
+.app-container {
+    width: 100%;
+    max-width: 500px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px;
+}
+
+/* HEADER */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 60px;
+}
+
+.top-bar h1 {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 50%;
+}
+
+.icon-btn:active {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* TIMER CIRCULAR */
+.timer-display {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.circular-progress {
+    width: var(--circle-size);
+    height: var(--circle-size);
+    max-width: var(--max-circle-size);
+    max-height: var(--max-circle-size);
+    position: relative;
+}
+
+svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    /* Para que empiece arriba */
+}
+
+circle {
+    fill: none;
+    stroke-width: 6;
+    /* Grosor de la línea */
+    stroke-linecap: round;
+}
+
+.progress-ring__track {
+    stroke: var(--surface-color);
+}
+
+.progress-ring__indicator {
+    stroke: var(--primary-color);
+    /* 
+       Circunferencia = 2 * PI * 45 ≈ 282.74
+       stroke-dasharray define el patrón de guiones. 
+       Al ponerlo igual a la circunferencia, tenemos un solo "guión" largo que cubre todo.
+    */
+    stroke-dasharray: 283;
+    stroke-dashoffset: 0;
+    /* 0 = lleno, 283 = vacío */
+    transition: stroke-dashoffset 0.1s linear, stroke 0.3s ease;
+}
+
+/* TEXTO CENTRAL */
+.time-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#label-current-step {
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    color: var(--primary-color);
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+#time-display {
+    font-size: 4rem;
+    font-variant-numeric: tabular-nums;
+    /* Evita que los números salten al cambiar el ancho */
+    font-weight: bold;
+    line-height: 1;
+}
+
+#label-next-step {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 10px;
+}
+
+/* CONTROLES */
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 20px;
+}
+
+.control-btn {
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.1s;
+}
+
+.control-btn:active {
+    transform: scale(0.95);
+}
+
+.control-btn.primary {
+    width: 80px;
+    height: 80px;
+    background-color: var(--primary-color);
+    color: #000;
+    box-shadow: 0 4px 15px rgba(0, 230, 118, 0.4);
+}
+
+.control-btn.secondary {
+    width: 50px;
+    height: 50px;
+    background-color: var(--surface-color);
+    color: var(--text-secondary);
+}
+
+.material-symbols-rounded {
+    font-size: 2rem;
+    /* Tamaño iconos */
+}
+
+.control-btn.primary .material-symbols-rounded {
+    font-size: 3rem;
+}
+
+/* INFO INFERIOR */
+.workout-info {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 20px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.info-item .label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}
+
+.info-item .value {
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+/* --- MODAL / DIALOG --- */
+dialog {
+    background-color: var(--surface-color);
+    color: var(--text-primary);
+    border: 1px solid #333;
+    border-radius: 16px;
+    padding: 20px;
+    width: 90%;
+    max-width: 400px;
+    margin: auto;
+    /* Centrado automático */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+}
+
+dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(2px);
+}
+
+dialog h2 {
+    margin-bottom: 20px;
+    font-size: 1.2rem;
+    color: var(--primary-color);
+}
+
+.form-group,
+.form-row {
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+/* Inputs bonitos estilo Android */
+input,
+select {
+    background-color: #000;
+    border: 1px solid #444;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    width: 80px;
+    text-align: center;
+    font-size: 1rem;
+}
+
+select {
+    width: 100%;
+    text-align: left;
+}
+
+.modal-actions {
+    margin-top: 25px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: #000;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-text {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 10px;
+}
+
+/* Clase utilitaria para ocultar elementos */
+.hidden {
+    display: none !important;
+}
+
+/* Ajuste para el header con múltiples botones */
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* Estilos del Modal de Presets */
+.preset-saver {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #333;
+    padding-bottom: 20px;
+}
+
+.preset-saver input {
+    flex-grow: 1;
+    text-align: left;
+    /* Nombre alineado a la izquierda */
+    width: auto;
+}
+
+.icon-btn-small {
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.presets-list {
+    list-style: none;
+    max-height: 300px;
+    overflow-y: auto;
+    /* Scroll si hay muchos */
+}
+
+.preset-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.preset-info {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    flex-grow: 1;
+}
+
+.preset-name {
+    font-weight: bold;
+    color: var(--text-primary);
+}
+
+.preset-details {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.btn-delete {
+    color: var(--danger-color);
+    background: none;
+    border: none;
+    padding: 8px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.btn-delete:hover {
+    opacity: 1;
+}
